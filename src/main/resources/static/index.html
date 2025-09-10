@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Inventory Manager</title>
+
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js" crossorigin></script>
+
+    <!-- Material UI & Emotion (for styling) -->
+    <script src="https://unpkg.com/@mui/material@5.15.15/umd/material-ui.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@emotion/react@11.11.1/umd/emotion-react.umd.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@emotion/styled@11.11.0/umd/emotion-styled.umd.min.js" crossorigin></script>
+
+    <!-- Optional: Suppress favicon 404 -->
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+      const {
+        Container,
+        Typography,
+        TextField,
+        Button,
+        Paper,
+        Box,
+        Alert,
+        Divider,
+      } = MaterialUI;
+
+      const API_BASE = "/orders";
+
+      function InventoryManager() {
+        const [stock, setStock] = useState({});
+        const [productId, setProductId] = useState("P123");
+        const [qty, setQty] = useState(5);
+        const [error, setError] = useState(null);
+
+        const fetchStock = async () => {
+          try {
+            const res = await fetch(`${API_BASE}/stock`);
+            if (!res.ok) throw new Error("Backend not reachable");
+            const data = await res.json();
+            setStock(data);
+            setError(null);
+          } catch (err) {
+            setError("❌ Could not fetch stock from backend!");
+          }
+        };
+
+        const handleAddStock = async () => {
+          const res = await fetch(`${API_BASE}/addStock?productId=${productId}&qty=${qty}`);
+          alert(await res.text());
+          fetchStock();
+        };
+
+        const handleReserveStock = async () => {
+          const res = await fetch(`${API_BASE}/reserveStock?productId=${productId}&qty=${qty}`);
+          alert(await res.text());
+          fetchStock();
+        };
+
+        useEffect(() => {
+          fetchStock();
+        }, []);
+
+        return (
+          <Container maxWidth="sm">
+            <Typography variant="h4" gutterBottom>
+              Inventory Manager
+            </Typography>
+
+            {error && <Alert severity="error">{error}</Alert>}
+
+            <Box mt={2}>
+              <TextField
+                label="Product ID"
+                fullWidth
+                margin="normal"
+                value={productId}
+                onChange={(e) => setProductId(e.target.value)}
+              />
+              <TextField
+                label="Quantity"
+                type="number"
+                fullWidth
+                margin="normal"
+                value={qty}
+                onChange={(e) => setQty(e.target.value)}
+              />
+              <Box display="flex" justifyContent="space-between" mt={2}>
+                <Button variant="contained" onClick={handleAddStock}>
+                  Add Stock
+                </Button>
+                <Button variant="outlined" onClick={handleReserveStock}>
+                  Reserve Stock
+                </Button>
+              </Box>
+            </Box>
+
+            <Divider sx={{ marginY: 4 }} />
+
+            <Typography variant="h6">Current Stock</Typography>
+            <Paper elevation={2} sx={{ padding: 2, marginTop: 1 }}>
+              <pre>{JSON.stringify(stock, null, 2)}</pre>
+            </Paper>
+          </Container>
+        );
+      }
+
+      const root = document.getElementById("root");
+      ReactDOM.createRoot(root).render(<InventoryManager />);
+    </script>
+  </body>
+</html>
