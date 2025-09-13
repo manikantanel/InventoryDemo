@@ -114,6 +114,5 @@ npm run build
 - MongoDB connection failures: confirm the URI and that MongoDB is listening locally.
 - CORS errors: update allowed origins in `WebConfig`.
 
-## License
-Add your preferred license (e.g., MIT) here.
+
 
